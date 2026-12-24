@@ -1,7 +1,7 @@
 {
 	"id": "save-external-file",
 	"name": "Save External File",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.14.4",
 	"description": "Save externally opened files and Markdown attachments into the current vault.",
 	"author": "qqeopp",
