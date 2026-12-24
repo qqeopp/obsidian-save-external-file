@@ -1,0 +1,10 @@
+{
+	"id": "save-external-file",
+	"name": "Save External File",
+	"version": "1.0.0",
+	"minAppVersion": "1.14.4",
+	"description": "Save externally opened files and Markdown attachments into the current vault.",
+	"author": "qqeopp",
+	"authorUrl": "https://github.com/qqeopp",
+	"isDesktopOnly": true
+}

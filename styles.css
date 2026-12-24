@@ -1,0 +1,24 @@
+.sef-folder-suggestion {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.sef-folder-path {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sef-folder-badge {
+	flex-shrink: 0;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.sef-action-busy {
+	opacity: 0.5;
+	pointer-events: none;
+}
