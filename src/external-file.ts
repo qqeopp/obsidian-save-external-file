@@ -1,12 +1,10 @@
 import * as fs from "fs";
-import * as fsPromises from "fs/promises";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
 	App,
 	FileSystemAdapter,
 	FileView,
-	Platform,
 	TAbstractFile,
 	TExternalFile,
 	TFile,
@@ -19,22 +17,6 @@ export interface OpenExternalTarget {
 	file: TExternalFile;
 	leaf: WorkspaceLeaf | null;
 	view: FileView | null;
-}
-
-interface ElectronShell {
-	trashItem?: (fullPath: string) => Promise<void>;
-}
-
-interface ElectronModule {
-	shell?: ElectronShell;
-}
-
-interface DesktopWindow extends Window {
-	require?: (moduleId: string) => unknown;
-}
-
-function isElectronModule(value: unknown): value is ElectronModule {
-	return typeof value === "object" && value !== null && "shell" in value;
 }
 
 function hasGetRealPath(file: TFile): file is TExternalFile {
@@ -232,73 +214,4 @@ export function getVaultRelativePathIfInside(app: App, realPath: string): string
 
 	const rel = computeRelativePathIfInside(adapter.getBasePath(), realPath);
 	return rel ? normalizePath(rel) : null;
-}
-
-function loadElectronModule(): ElectronModule | null {
-	if (typeof window === "undefined") {
-		return null;
-	}
-	const req = (window as DesktopWindow).require;
-	if (typeof req !== "function") {
-		return null;
-	}
-	try {
-		const mod = req("electron");
-		if (isElectronModule(mod)) {
-			return mod;
-		}
-	} catch {
-		return null;
-	}
-	return null;
-}
-
-function delay(ms: number): Promise<void> {
-	return new Promise((resolve) => {
-		window.setTimeout(resolve, ms);
-	});
-}
-
-async function fileExistsOnDisk(filePath: string): Promise<boolean> {
-	try {
-		await fsPromises.access(filePath);
-		return true;
-	} catch {
-		return false;
-	}
-}
-
-/**
- * Moves a physical external file to the operating system trash/recycle bin via Electron.
- * Returns true on success, false if unavailable or the operation fails.
- */
-export async function trashExternalFile(realPath: string): Promise<boolean> {
-	if (!Platform.isDesktopApp) {
-		return false;
-	}
-
-	const electron = loadElectronModule();
-	const shell = electron?.shell;
-	if (!shell || typeof shell.trashItem !== "function") {
-		return false;
-	}
-
-	const resolved = path.resolve(realPath);
-	const maxAttempts = process.platform === "win32" ? 3 : 1;
-
-	for (let attempt = 0; attempt < maxAttempts; attempt++) {
-		try {
-			await shell.trashItem(resolved);
-			return true;
-		} catch {
-			if (!(await fileExistsOnDisk(resolved))) {
-				return true;
-			}
-			if (attempt + 1 < maxAttempts) {
-				await delay(150);
-			}
-		}
-	}
-
-	return false;
 }

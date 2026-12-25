@@ -100,7 +100,6 @@ export async function importExternalFileCore(
 					attachmentsReused: 0,
 					attachmentsMissing: 0,
 					alreadyInVault: true,
-					trashFailed: false,
 				},
 			};
 		}
@@ -147,7 +146,6 @@ export async function importExternalFileCore(
 			attachmentsReused: 0,
 			attachmentsMissing: 0,
 			alreadyInVault: false,
-			trashFailed: false,
 		},
 	};
 }
@@ -281,7 +279,6 @@ async function importMarkdownFile(
 			attachmentsReused,
 			attachmentsMissing: missingKeys.size,
 			alreadyInVault: false,
-			trashFailed: false,
 		},
 	};
 }

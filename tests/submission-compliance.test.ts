@@ -308,6 +308,18 @@ describe("Obsidian Community Plugin Submission Compliance", () => {
 			assert.equal(/\.outerHTML\s*=/.test(content), false, `${file} uses outerHTML`);
 			assert.equal(/\bdocument\.write\s*\(/.test(content), false, `${file} uses document.write`);
 			assert.equal(/\(\?<[=!]/.test(content), false, `${file} uses regex lookbehind`);
+			assert.equal(
+				/\b(?:unlink|unlinkSync|rmSync|rmdir|rmdirSync|writeFile|writeFileSync|trashItem)\b/.test(
+					content,
+				),
+				false,
+				`${file} must keep external filesystem access strictly read-only`,
+			);
+			assert.equal(
+				/["'](?:@electron\/remote|electron)["']/.test(content),
+				false,
+				`${file} must not depend on Electron runtime modules`,
+			);
 		}
 
 		const css = await fs.readFile(path.join(ROOT, "styles.css"), "utf8");
@@ -337,7 +349,6 @@ describe("Obsidian Community Plugin Submission Compliance", () => {
 
 		const allowedModules = new Set([
 			"obsidian",
-			"electron",
 			...builtinModules,
 			...builtinModules.map((m) => `node:${m}`),
 		]);

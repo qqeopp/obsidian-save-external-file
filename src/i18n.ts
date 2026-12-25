@@ -25,7 +25,6 @@ export interface Messages {
 	noticeSaved: (path: string) => string;
 	noticeSavedWithAttachments: (path: string, imported: number) => string;
 	noticeSavedWithMissing: (path: string, imported: number, missing: number) => string;
-	noticeTrashFailed: (path: string) => string;
 	noticeBatchSaved: (saved: number, failed: number, attachments: number) => string;
 	noticeSaveFailed: (reason: string) => string;
 
@@ -38,10 +37,6 @@ export interface Messages {
 	settingConflictPolicyDesc: string;
 	settingConflictRename: string;
 	settingConflictOverwrite: string;
-	settingSourceActionName: string;
-	settingSourceActionDesc: string;
-	settingSourceKeep: string;
-	settingSourceTrash: string;
 	settingOpenAfterSaveName: string;
 	settingOpenAfterSaveDesc: string;
 	settingOpenReplace: string;
@@ -99,7 +94,6 @@ export const MESSAGES: Record<Locale, Messages> = {
 			imported > 0
 				? `已存入“${path}”（含 ${imported} 个附件，${missing} 个未找到）`
 				: `已存入“${path}”（${missing} 个附件未找到）`,
-		noticeTrashFailed: (path: string) => `已存入“${path}”，但原文件移至回收站失败。`,
 		noticeBatchSaved: (saved: number, failed: number, attachments: number) => {
 			if (saved === 0 && failed > 0) {
 				return `${failed} 个外部文件存入失败。`;
@@ -120,10 +114,6 @@ export const MESSAGES: Record<Locale, Messages> = {
 		settingConflictPolicyDesc: "目标位置已存在同名文件时的处理方式。",
 		settingConflictRename: "自动重命名",
 		settingConflictOverwrite: "覆盖已有文件",
-		settingSourceActionName: "原文件处理",
-		settingSourceActionDesc: "存入仓库后对外部原文件的处理方式。",
-		settingSourceKeep: "保留原文件",
-		settingSourceTrash: "移至系统回收站",
 		settingOpenAfterSaveName: "存入后打开方式",
 		settingOpenAfterSaveDesc: "存入仓库后对当前标签页的处理方式。",
 		settingOpenReplace: "在当前标签页打开",
@@ -179,8 +169,6 @@ export const MESSAGES: Record<Locale, Messages> = {
 			imported > 0
 				? `Saved to "${path}" (${imported} ${imported === 1 ? "attachment" : "attachments"}, ${missing} missing)`
 				: `Saved to "${path}" (${missing} ${missing === 1 ? "attachment" : "attachments"} missing)`,
-		noticeTrashFailed: (path: string) =>
-			`Saved to "${path}", but failed to move the original file to trash.`,
 		noticeBatchSaved: (saved: number, failed: number, attachments: number) => {
 			if (saved === 0 && failed > 0) {
 				return `Failed to save ${failed} external ${failed === 1 ? "file" : "files"}.`;
@@ -208,10 +196,6 @@ export const MESSAGES: Record<Locale, Messages> = {
 			"How to handle an existing file with the same name at the destination.",
 		settingConflictRename: "Auto-rename",
 		settingConflictOverwrite: "Overwrite existing file",
-		settingSourceActionName: "Source file action",
-		settingSourceActionDesc: "Action to take on the external source file after saving.",
-		settingSourceKeep: "Keep original file",
-		settingSourceTrash: "Move original file to trash",
 		settingOpenAfterSaveName: "After saving",
 		settingOpenAfterSaveDesc: "How to open the saved file in the workspace.",
 		settingOpenReplace: "Replace current tab",

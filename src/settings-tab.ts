@@ -15,13 +15,11 @@ import {
 	LinkRewriteMode,
 	OpenAfterSave,
 	PluginSettings,
-	SourceFileAction,
 } from "./types";
 
 const TEXT_SAVE_DEBOUNCE_MS = 300;
 
 const CONFLICT_POLICIES: readonly ConflictPolicy[] = ["rename", "overwrite"];
-const SOURCE_ACTIONS: readonly SourceFileAction[] = ["keep", "trash"];
 const OPEN_AFTER_SAVE_MODES: readonly OpenAfterSave[] = ["replace", "new-tab", "none"];
 const ATTACHMENT_LOCATIONS: readonly AttachmentLocationMode[] = [
 	"vault",
@@ -102,19 +100,6 @@ export class SaveExternalFileSettingTab extends PluginSettingTab {
 					options: {
 						rename: msg.settingConflictRename,
 						overwrite: msg.settingConflictOverwrite,
-					},
-				},
-			},
-			{
-				name: msg.settingSourceActionName,
-				desc: msg.settingSourceActionDesc,
-				control: {
-					type: "dropdown",
-					key: "sourceFileAction",
-					defaultValue: DEFAULT_SETTINGS.sourceFileAction,
-					options: {
-						keep: msg.settingSourceKeep,
-						trash: msg.settingSourceTrash,
 					},
 				},
 			},
@@ -247,12 +232,6 @@ export class SaveExternalFileSettingTab extends PluginSettingTab {
 			case "conflictPolicy":
 				if (isOneOf(value, CONFLICT_POLICIES)) {
 					settings.conflictPolicy = value;
-					return this.saveSettingsNow();
-				}
-				return;
-			case "sourceFileAction":
-				if (isOneOf(value, SOURCE_ACTIONS)) {
-					settings.sourceFileAction = value;
 					return this.saveSettingsNow();
 				}
 				return;

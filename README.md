@@ -8,11 +8,11 @@ Save files opened from outside an Obsidian vault (such as Markdown, PDF, images,
 
 ## Filesystem Access and Privacy
 
-Because this plugin imports files located outside the active vault, it accesses the local filesystem beyond the vault directory:
+Because this plugin imports files located outside the active vault, it performs **read-only** access on the local filesystem beyond the vault directory:
 
-- **Reading external files**: When you trigger a save action, the plugin reads the externally opened file from its path on disk.
+- **Reading external files**: When you trigger a save action, the plugin reads the externally opened file from its path on disk and copies it into the current vault.
 - **Reading Markdown attachments**: When **Import local attachments** is enabled and you save an external `.md` file, the plugin reads local non-Markdown files referenced in that note and performs a bounded lookup in sibling attachment subdirectories next to the note to resolve bare wikilinks and embeds.
-- **Moving source files to trash (optional)**: By default, source files outside the vault are never modified or deleted. If you set **Source file action** to **Move original file to trash**, the plugin moves the saved external source file to the operating system trash/recycle bin after saving. Referenced attachment files are copied into the vault and are never modified or deleted.
+- **No external writes or deletions**: External source files and referenced attachments outside the vault are never modified or deleted. All file writes happen exclusively inside the active vault via Obsidian's Vault API.
 - **Network and telemetry**: This plugin operates strictly locally and makes no network requests or telemetry calls.
 
 ## Usage
@@ -51,7 +51,6 @@ Fenced code blocks, inline code spans, HTML comments, math blocks, remote URLs, 
 | **Default target folder** | Default vault folder for saved files. Leave empty for the vault root. |
 | **Ask for destination folder** | Prompt for a destination folder before saving; disable to save directly to the default folder. |
 | **On filename conflict** | Auto-rename (`name 1.ext`) or overwrite the existing file. |
-| **Source file action** | Keep the original file or move it to the system trash after saving. |
 | **After saving** | Replace the current tab, open in a new tab, or keep the current tab. |
 | **Show ribbon icon** | Add a button in the left ribbon to save the current external file. |
 | **Import local attachments** | Detect and copy local attachments referenced in Markdown files. |

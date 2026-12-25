@@ -1,6 +1,6 @@
 {
 	"name": "save-external-file",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Save externally opened files and Markdown attachments into the current vault.",
 	"type": "module",
 	"main": "main.js",

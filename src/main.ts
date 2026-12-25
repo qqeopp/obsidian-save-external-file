@@ -141,7 +141,7 @@ export default class SaveExternalFilePlugin extends Plugin {
 	}
 
 	async loadSettings(): Promise<void> {
-		const loaded = (await this.loadData()) as Partial<PluginSettings> | null;
+		const loaded = (await this.loadData()) as Record<string, unknown> | null;
 		const recentFolders = Array.isArray(loaded?.recentFolders)
 			? loaded.recentFolders
 					.filter((item): item is string => typeof item === "string")
@@ -150,8 +150,56 @@ export default class SaveExternalFilePlugin extends Plugin {
 			: [];
 
 		this.settings = {
-			...DEFAULT_SETTINGS,
-			...(loaded ?? {}),
+			defaultFolder:
+				typeof loaded?.defaultFolder === "string"
+					? normalizeVaultPath(loaded.defaultFolder)
+					: DEFAULT_SETTINGS.defaultFolder,
+			askForFolder:
+				typeof loaded?.askForFolder === "boolean"
+					? loaded.askForFolder
+					: DEFAULT_SETTINGS.askForFolder,
+			conflictPolicy:
+				loaded?.conflictPolicy === "overwrite" || loaded?.conflictPolicy === "rename"
+					? loaded.conflictPolicy
+					: DEFAULT_SETTINGS.conflictPolicy,
+			openAfterSave:
+				loaded?.openAfterSave === "replace" ||
+				loaded?.openAfterSave === "new-tab" ||
+				loaded?.openAfterSave === "none"
+					? loaded.openAfterSave
+					: DEFAULT_SETTINGS.openAfterSave,
+			showRibbonIcon:
+				typeof loaded?.showRibbonIcon === "boolean"
+					? loaded.showRibbonIcon
+					: DEFAULT_SETTINGS.showRibbonIcon,
+			importAttachments:
+				typeof loaded?.importAttachments === "boolean"
+					? loaded.importAttachments
+					: DEFAULT_SETTINGS.importAttachments,
+			attachmentLocationMode:
+				loaded?.attachmentLocationMode === "vault" ||
+				loaded?.attachmentLocationMode === "same-folder" ||
+				loaded?.attachmentLocationMode === "subfolder" ||
+				loaded?.attachmentLocationMode === "specified"
+					? loaded.attachmentLocationMode
+					: DEFAULT_SETTINGS.attachmentLocationMode,
+			attachmentSubfolder:
+				typeof loaded?.attachmentSubfolder === "string" &&
+				normalizeVaultPath(loaded.attachmentSubfolder)
+					? normalizeVaultPath(loaded.attachmentSubfolder)
+					: DEFAULT_SETTINGS.attachmentSubfolder,
+			attachmentFolder:
+				typeof loaded?.attachmentFolder === "string"
+					? normalizeVaultPath(loaded.attachmentFolder)
+					: DEFAULT_SETTINGS.attachmentFolder,
+			linkRewriteMode:
+				loaded?.linkRewriteMode === "vault" || loaded?.linkRewriteMode === "preserve"
+					? loaded.linkRewriteMode
+					: DEFAULT_SETTINGS.linkRewriteMode,
+			reuseIdenticalAttachments:
+				typeof loaded?.reuseIdenticalAttachments === "boolean"
+					? loaded.reuseIdenticalAttachments
+					: DEFAULT_SETTINGS.reuseIdenticalAttachments,
 			recentFolders,
 		};
 	}
@@ -380,10 +428,6 @@ export default class SaveExternalFilePlugin extends Plugin {
 		const msg = getMessages();
 		if (summary.alreadyInVault) {
 			new Notice(msg.noticeAlreadyInVault(summary.savedPath));
-			return;
-		}
-		if (summary.trashFailed) {
-			new Notice(msg.noticeTrashFailed(summary.savedPath));
 			return;
 		}
 		if (summary.attachmentsMissing > 0) {

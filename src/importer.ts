@@ -12,7 +12,6 @@ import {
 	getExternalRealPath,
 	getVaultRelativePathIfInside,
 	isExternalFile,
-	trashExternalFile,
 } from "./external-file";
 import {
 	ExternalFileSource,
@@ -169,16 +168,6 @@ function captureLiveText(
 	return fallbackText;
 }
 
-function suppressExternalUnsavedFlush(targetLeaf: WorkspaceLeaf): void {
-	if (targetLeaf.view instanceof TextFileView) {
-		try {
-			targetLeaf.view.data = targetLeaf.view.getViewData();
-		} catch {
-			// Ignore views that are not yet initialized.
-		}
-	}
-}
-
 export async function saveExternalFileToVault(
 	app: App,
 	externalFile: TExternalFile,
@@ -213,10 +202,7 @@ export async function saveExternalFileToVault(
 		settings,
 	);
 	const savedTFile = (file as ObsidianFileRef).tfile;
-	const willTrashSource = !summary.alreadyInVault && settings.sourceFileAction === "trash";
 
-	// Switch all workspace leaves displaying this external file before trashing so OS file locks
-	// (such as Windows PDF viewer handles across split panes) are released cleanly.
 	if (settings.openAfterSave === "replace") {
 		const leavesToReplace =
 			matchingLeaves.length > 0 ? matchingLeaves : [app.workspace.getLeaf(false)];
@@ -224,26 +210,12 @@ export async function saveExternalFileToVault(
 		const secondaryLeaves = leavesToReplace.filter((candidate) => candidate !== primaryLeaf);
 
 		for (const secondaryLeaf of secondaryLeaves) {
-			if (willTrashSource) {
-				suppressExternalUnsavedFlush(secondaryLeaf);
-			}
 			await secondaryLeaf.openFile(savedTFile, { active: false });
-		}
-
-		if (willTrashSource) {
-			suppressExternalUnsavedFlush(primaryLeaf);
 		}
 		await primaryLeaf.openFile(savedTFile);
 	} else if (settings.openAfterSave === "new-tab") {
 		const newLeaf = app.workspace.getLeaf("tab");
 		await newLeaf.openFile(savedTFile);
-	}
-
-	if (willTrashSource) {
-		const trashed = await trashExternalFile(realPath);
-		if (!trashed) {
-			summary.trashFailed = true;
-		}
 	}
 
 	return summary;
