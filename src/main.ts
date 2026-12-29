@@ -12,9 +12,12 @@ import { getMessages } from "./i18n";
 import { normalizeVaultPath } from "./import-core";
 import { saveExternalFileToVault } from "./importer";
 import { SaveExternalFileSettingTab } from "./settings-tab";
-import { DEFAULT_SETTINGS, ImportSummary, PluginSettings } from "./types";
-
-const MAX_RECENT_FOLDERS = 5;
+import {
+	DEFAULT_SETTINGS,
+	ImportSummary,
+	PluginSettings,
+	clampMaxRecentFolders,
+} from "./types";
 
 type ImportExecutionResult =
 	| { status: "saved"; summary: ImportSummary }
@@ -142,12 +145,14 @@ export default class SaveExternalFilePlugin extends Plugin {
 
 	async loadSettings(): Promise<void> {
 		const loaded = (await this.loadData()) as Record<string, unknown> | null;
-		const recentFolders = Array.isArray(loaded?.recentFolders)
-			? loaded.recentFolders
-					.filter((item): item is string => typeof item === "string")
-					.map((item) => normalizeVaultPath(item))
-					.slice(0, MAX_RECENT_FOLDERS)
-			: [];
+		const maxRecentFolders = clampMaxRecentFolders(loaded?.maxRecentFolders);
+		const recentFolders =
+			maxRecentFolders > 0 && Array.isArray(loaded?.recentFolders)
+				? loaded.recentFolders
+						.filter((item): item is string => typeof item === "string")
+						.map((item) => normalizeVaultPath(item))
+						.slice(0, maxRecentFolders)
+				: [];
 
 		this.settings = {
 			defaultFolder:
@@ -158,6 +163,11 @@ export default class SaveExternalFilePlugin extends Plugin {
 				typeof loaded?.askForFolder === "boolean"
 					? loaded.askForFolder
 					: DEFAULT_SETTINGS.askForFolder,
+			folderBrowseMode:
+				loaded?.folderBrowseMode === "flat" || loaded?.folderBrowseMode === "tree"
+					? loaded.folderBrowseMode
+					: DEFAULT_SETTINGS.folderBrowseMode,
+			maxRecentFolders,
 			conflictPolicy:
 				loaded?.conflictPolicy === "overwrite" || loaded?.conflictPolicy === "rename"
 					? loaded.conflictPolicy
@@ -309,11 +319,14 @@ export default class SaveExternalFilePlugin extends Plugin {
 		}
 		this.folderModalOpen = true;
 		try {
+			const limit = clampMaxRecentFolders(this.settings.maxRecentFolders);
+			const recentFolders = limit > 0 ? this.settings.recentFolders.slice(0, limit) : [];
 			const modal = new TargetFolderModal(
 				this.app,
 				this.settings.defaultFolder,
-				this.settings.recentFolders,
+				recentFolders,
 				getMessages(),
+				this.settings.folderBrowseMode,
 			);
 			return await modal.pick();
 		} finally {
@@ -322,10 +335,18 @@ export default class SaveExternalFilePlugin extends Plugin {
 	}
 
 	private async recordRecentFolder(folder: string): Promise<void> {
+		const limit = clampMaxRecentFolders(this.settings.maxRecentFolders);
+		if (limit === 0) {
+			if (this.settings.recentFolders.length > 0) {
+				this.settings.recentFolders = [];
+				await this.saveSettings();
+			}
+			return;
+		}
 		const norm = normalizeVaultPath(folder);
 		const next = [norm, ...this.settings.recentFolders.filter((f) => f !== norm)].slice(
 			0,
-			MAX_RECENT_FOLDERS,
+			limit,
 		);
 		this.settings.recentFolders = next;
 		await this.saveSettings();

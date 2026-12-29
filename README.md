@@ -27,7 +27,7 @@ When an external file is open in a tab, save it into the current vault using any
   - `Save all open external files to vault`
 - **Ribbon icon** (optional): Enable **Show ribbon icon** in plugin settings.
 
-When the folder picker opens, select an existing folder, enter `/` for the vault root, or type a new folder path to create it when saving.
+When the folder picker opens, browse the collapsible folder tree (or switch to a flat folder list in settings; click arrows or use `←`/`→` to expand/collapse, click a folder or press `Enter` to save), pick from quick access (default, recent, or vault root), or type to search and create a new folder path.
 
 ## Markdown Attachment Handling
 
@@ -50,6 +50,8 @@ Fenced code blocks, inline code spans, HTML comments, math blocks, remote URLs, 
 | --- | --- |
 | **Default target folder** | Default vault folder for saved files. Leave empty for the vault root. |
 | **Ask for destination folder** | Prompt for a destination folder before saving; disable to save directly to the default folder. |
+| **Folder list display** | Display folders below quick access as a collapsible folder tree or a flat list. |
+| **Maximum recent folders** | Number of recently used folders shown in quick access (0–20). Set to 0 to disable recent folders. |
 | **On filename conflict** | Auto-rename (`name 1.ext`) or overwrite the existing file. |
 | **After saving** | Replace the current tab, open in a new tab, or keep the current tab. |
 | **Show ribbon icon** | Add a button in the left ribbon to save the current external file. |

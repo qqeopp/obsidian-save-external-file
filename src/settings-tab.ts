@@ -12,12 +12,18 @@ import {
 	AttachmentLocationMode,
 	ConflictPolicy,
 	DEFAULT_SETTINGS,
+	FolderBrowseMode,
 	LinkRewriteMode,
+	MAX_RECENT_FOLDERS_LIMIT,
+	MIN_RECENT_FOLDERS,
 	OpenAfterSave,
 	PluginSettings,
+	clampMaxRecentFolders,
 } from "./types";
 
 const TEXT_SAVE_DEBOUNCE_MS = 300;
+
+const FOLDER_BROWSE_MODES: readonly FolderBrowseMode[] = ["tree", "flat"];
 
 const CONFLICT_POLICIES: readonly ConflictPolicy[] = ["rename", "overwrite"];
 const OPEN_AFTER_SAVE_MODES: readonly OpenAfterSave[] = ["replace", "new-tab", "none"];
@@ -88,6 +94,33 @@ export class SaveExternalFileSettingTab extends PluginSettingTab {
 					type: "toggle",
 					key: "askForFolder",
 					defaultValue: DEFAULT_SETTINGS.askForFolder,
+				},
+			},
+			{
+				name: msg.settingFolderBrowseModeName,
+				desc: msg.settingFolderBrowseModeDesc,
+				visible: () => this.plugin.settings.askForFolder,
+				control: {
+					type: "dropdown",
+					key: "folderBrowseMode",
+					defaultValue: DEFAULT_SETTINGS.folderBrowseMode,
+					options: {
+						tree: msg.settingFolderBrowseModeTree,
+						flat: msg.settingFolderBrowseModeFlat,
+					},
+				},
+			},
+			{
+				name: msg.settingMaxRecentFoldersName,
+				desc: msg.settingMaxRecentFoldersDesc,
+				visible: () => this.plugin.settings.askForFolder,
+				control: {
+					type: "slider",
+					key: "maxRecentFolders",
+					defaultValue: DEFAULT_SETTINGS.maxRecentFolders,
+					min: MIN_RECENT_FOLDERS,
+					max: MAX_RECENT_FOLDERS_LIMIT,
+					step: 1,
 				},
 			},
 			{
@@ -228,7 +261,22 @@ export class SaveExternalFileSettingTab extends PluginSettingTab {
 				return;
 			case "askForFolder":
 				settings.askForFolder = Boolean(value);
+				this.refreshDomState();
 				return this.saveSettingsNow();
+			case "folderBrowseMode":
+				if (isOneOf(value, FOLDER_BROWSE_MODES)) {
+					settings.folderBrowseMode = value;
+					return this.saveSettingsNow();
+				}
+				return;
+			case "maxRecentFolders": {
+				const nextLimit = clampMaxRecentFolders(value);
+				settings.maxRecentFolders = nextLimit;
+				settings.recentFolders =
+					nextLimit > 0 ? settings.recentFolders.slice(0, nextLimit) : [];
+				this.debouncedSave();
+				return;
+			}
 			case "conflictPolicy":
 				if (isOneOf(value, CONFLICT_POLICIES)) {
 					settings.conflictPolicy = value;

@@ -10,12 +10,19 @@ export interface Messages {
 	cmdSaveAll: string;
 	ribbonTooltip: string;
 
+	folderModalTitle: string;
 	folderModalPlaceholder: string;
 	folderRootLabel: string;
+	folderSectionQuick: string;
+	folderSectionAll: string;
+	folderEmptyState: string;
 	folderBadgeDefault: string;
 	folderBadgeRecent: string;
 	folderBadgeCreate: string;
+	folderToggleAriaLabel: string;
+	folderClearSearchAriaLabel: string;
 	folderInstructionNavigate: string;
+	folderInstructionToggle: string;
 	folderInstructionSave: string;
 	folderInstructionCancel: string;
 
@@ -33,6 +40,12 @@ export interface Messages {
 	settingDefaultFolderPlaceholder: string;
 	settingAskForFolderName: string;
 	settingAskForFolderDesc: string;
+	settingFolderBrowseModeName: string;
+	settingFolderBrowseModeDesc: string;
+	settingFolderBrowseModeTree: string;
+	settingFolderBrowseModeFlat: string;
+	settingMaxRecentFoldersName: string;
+	settingMaxRecentFoldersDesc: string;
 	settingConflictPolicyName: string;
 	settingConflictPolicyDesc: string;
 	settingConflictRename: string;
@@ -75,12 +88,19 @@ export const MESSAGES: Record<Locale, Messages> = {
 		cmdSaveAll: "将所有已打开的外部文件存入仓库",
 		ribbonTooltip: "将当前外部文件存入仓库",
 
-		folderModalPlaceholder: "选择或输入目标文件夹路径…",
+		folderModalTitle: "选择目标文件夹",
+		folderModalPlaceholder: "搜索文件夹或输入新路径…",
 		folderRootLabel: "/（仓库根目录）",
+		folderSectionQuick: "快捷访问",
+		folderSectionAll: "全部文件夹",
+		folderEmptyState: "没有匹配的文件夹。",
 		folderBadgeDefault: "默认",
 		folderBadgeRecent: "最近",
 		folderBadgeCreate: "新建文件夹",
+		folderToggleAriaLabel: "展开或收起子文件夹",
+		folderClearSearchAriaLabel: "清空搜索",
 		folderInstructionNavigate: "选择",
+		folderInstructionToggle: "展开/收起",
 		folderInstructionSave: "存入",
 		folderInstructionCancel: "取消",
 
@@ -110,6 +130,12 @@ export const MESSAGES: Record<Locale, Messages> = {
 		settingDefaultFolderPlaceholder: "例如：notes/inbox",
 		settingAskForFolderName: "每次选择文件夹",
 		settingAskForFolderDesc: "存入前弹出文件夹选择器；关闭后直接存入默认目标文件夹。",
+		settingFolderBrowseModeName: "文件夹列表显示方式",
+		settingFolderBrowseModeDesc: "控制文件夹选择器中快捷访问区下方全部文件夹的展示形式。",
+		settingFolderBrowseModeTree: "折叠目录树",
+		settingFolderBrowseModeFlat: "平铺列表",
+		settingMaxRecentFoldersName: "最近文件夹数量上限",
+		settingMaxRecentFoldersDesc: "在文件夹选择器快捷访问区保留的最近保存位置数量，设为 0 可关闭最近记录。",
 		settingConflictPolicyName: "重名处理方式",
 		settingConflictPolicyDesc: "目标位置已存在同名文件时的处理方式。",
 		settingConflictRename: "自动重命名",
@@ -150,12 +176,19 @@ export const MESSAGES: Record<Locale, Messages> = {
 		cmdSaveAll: "Save all open external files to vault",
 		ribbonTooltip: "Save current external file to vault",
 
-		folderModalPlaceholder: "Select or enter a target folder path...",
+		folderModalTitle: "Select target folder",
+		folderModalPlaceholder: "Search folders or enter a new path...",
 		folderRootLabel: "/ (vault root)",
+		folderSectionQuick: "Quick access",
+		folderSectionAll: "Folders",
+		folderEmptyState: "No matching folders.",
 		folderBadgeDefault: "Default",
 		folderBadgeRecent: "Recent",
 		folderBadgeCreate: "Create folder",
+		folderToggleAriaLabel: "Toggle subfolders",
+		folderClearSearchAriaLabel: "Clear search",
 		folderInstructionNavigate: "to navigate",
+		folderInstructionToggle: "to expand or collapse",
 		folderInstructionSave: "to save",
 		folderInstructionCancel: "to cancel",
 
@@ -191,6 +224,14 @@ export const MESSAGES: Record<Locale, Messages> = {
 		settingAskForFolderName: "Ask for destination folder",
 		settingAskForFolderDesc:
 			"Prompt for a destination folder before saving. Disable to save directly to the default folder.",
+		settingFolderBrowseModeName: "Folder list display",
+		settingFolderBrowseModeDesc:
+			"How folders below quick access are displayed in the folder picker.",
+		settingFolderBrowseModeTree: "Collapsible folder tree",
+		settingFolderBrowseModeFlat: "Flat list",
+		settingMaxRecentFoldersName: "Maximum recent folders",
+		settingMaxRecentFoldersDesc:
+			"Number of recently used folders to keep in quick access. Set to 0 to disable recent folders.",
 		settingConflictPolicyName: "On filename conflict",
 		settingConflictPolicyDesc:
 			"How to handle an existing file with the same name at the destination.",
